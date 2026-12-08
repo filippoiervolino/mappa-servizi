@@ -4,6 +4,8 @@
   "chiudi": "Chiudi",
   "caricamento": "Caricamento dei servizi…",
   "errore_dati": "Non riesco a caricare i servizi. Riprova più tardi.",
+  "dati_copia": "Non riesco ad aggiornare i servizi: vedi quelli salvati il {data}.",
+  "dati_locali": "Non riesco a leggere i dati aggiornati: alcune informazioni potrebbero essere vecchie.",
   "nessun_servizio": "Nessun servizio da mostrare.",
   "indirizzo": "Indirizzo",
   "orari": "Orari",
