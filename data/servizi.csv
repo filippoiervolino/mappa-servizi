@@ -1,0 +1,7 @@
+id,stato,nome,categoria,comune,indirizzo,lat,lng,telefono,email,sito,orari_it,target,gratuito,lingue,descrizione_it
+1,approvato,Sportello immigrazione (esempio),immigrazione,Bergamo,"Piazza Matteotti",45.6936,9.6693,035 000 0001,sportello@esempio.it,,"Lun e mer 9-12",adulti,si,it;fr;en,"Servizio di esempio: informazioni su permessi di soggiorno e documenti."
+2,approvato,Centro di ascolto Caritas (esempio),caritas,Dalmine,"Piazza Libertà",45.6476,9.6056,035 000 0002,,,"Mar 15-18",tutti,si,it;en,"Servizio di esempio: ascolto e orientamento, distribuzione vestiti."
+3,approvato,Pacchi alimentari (esempio),pacchi alimentari,Treviglio,"Piazza Manara",45.5213,9.5925,,,,"Gio 14-17",famiglie,si,it;ar,"Servizio di esempio: pacchi alimentari su appuntamento."
+4,approvato,CAV 0-3 anni (esempio),CAV 0-3,Seriate,"Piazza Alebardi",45.6846,9.7224,035 000 0004,,https://www.esempio.it,"Lun-ven 9-12",famiglie con bambini 0-3,si,it;fr,"Servizio di esempio: sostegno a mamme e famiglie con bambini piccoli."
+5,approvato,CAF (esempio),CAF,Romano di Lombardia,"Piazza Giovanni XXIII",45.5198,9.7548,035 000 0005,caf@esempio.it,,"Mer e ven 9-12, 14-17",adulti,no,it,"Servizio di esempio: ISEE, 730, pratiche fiscali."
+6,bozza,Sindacato lavoratori (esempio in bozza),sindacato,Bergamo,"Via Esempio 1",45.6950,9.6700,,,,,lavoratori,si,it,"Questa scheda è in bozza: non deve comparire sulla mappa."
