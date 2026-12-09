@@ -1,4 +1,4 @@
-// Logica principale: carica i servizi dal CSV e li mette sulla mappa.
+// Logica principale: carica i servizi (vedi js/dati.js) e li mette sulla mappa.
 
 const mappa = L.map("mappa").setView(CONFIG.centro, CONFIG.zoom);
 
@@ -15,10 +15,16 @@ const messaggio = document.getElementById("messaggio");
 document.getElementById("chiudi-scheda").addEventListener("click", chiudiScheda);
 mappa.on("click", chiudiScheda);
 
-function mostraMessaggio(testo) {
+let timerMessaggio;
+
+// Messaggio in alto sulla mappa. Con una durata sparisce da solo; si chiude anche toccandolo.
+function mostraMessaggio(testo, millisecondi) {
+  clearTimeout(timerMessaggio);
   messaggio.textContent = testo;
   messaggio.hidden = !testo;
+  if (testo && millisecondi) timerMessaggio = setTimeout(() => mostraMessaggio(""), millisecondi);
 }
+messaggio.addEventListener("click", () => mostraMessaggio(""));
 
 function chiudiScheda() {
   scheda.hidden = true;
@@ -38,7 +44,7 @@ function riga(etichetta, valoreHtml) {
 }
 
 function apriScheda(s) {
-  const lingue = s.lingue ? s.lingue.split(";").map((l) => l.trim().toUpperCase()).join(", ") : "";
+  const lingue = s.lingue.map((l) => l.toUpperCase()).join(", ");
   const indicazioni = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
 
   schedaContenuto.innerHTML = `
@@ -60,39 +66,50 @@ function apriScheda(s) {
   scheda.hidden = false;
 }
 
-function caricaServizi() {
+// Avviso quando i dati non arrivano dal foglio Google
+function avvisoFonte(dati) {
+  if (dati.fonte === "copia") {
+    const quando = dati.salvato.toLocaleString(linguaCorrente, {
+      day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",
+    });
+    mostraMessaggio(t("dati_copia").replace("{data}", quando), 8000);
+  } else if (dati.fonte === "locale" && CONFIG.urlFoglio) {
+    mostraMessaggio(t("dati_locali"), 8000);
+  } else {
+    mostraMessaggio("");
+  }
+}
+
+async function caricaServizi() {
   mostraMessaggio(t("caricamento"));
 
-  Papa.parse(CONFIG.urlDati, {
-    download: true,
-    header: true, // la prima riga del CSV contiene i nomi delle colonne
-    skipEmptyLines: true,
-    complete: (risultato) => {
-      // Mostra solo le schede approvate e con coordinate valide
-      const servizi = risultato.data.filter(
-        (s) => s.stato === "approvato" && !isNaN(parseFloat(s.lat)) && !isNaN(parseFloat(s.lng))
-      );
+  let dati;
+  try {
+    dati = await caricaDati();
+  } catch (errore) {
+    console.error("Nessuna fonte di dati disponibile.", errore);
+    mostraMessaggio(t("errore_dati"));
+    return;
+  }
 
-      if (servizi.length === 0) {
-        mostraMessaggio(t("nessun_servizio"));
-        return;
-      }
-      mostraMessaggio("");
+  const servizi = serviziPubblicabili(dati.righe);
+  if (servizi.length === 0) {
+    mostraMessaggio(t("nessun_servizio"));
+    return;
+  }
+  avvisoFonte(dati);
 
-      const segnaposti = servizi.map((s) =>
-        L.marker([parseFloat(s.lat), parseFloat(s.lng)], { title: s.nome })
-          .on("click", (e) => {
-            L.DomEvent.stopPropagation(e); // non chiudere subito la scheda
-            apriScheda(s);
-          })
-          .addTo(mappa)
-      );
+  const segnaposti = servizi.map((s) =>
+    L.marker([s.lat, s.lng], { title: s.nome })
+      .on("click", (e) => {
+        L.DomEvent.stopPropagation(e); // non chiudere subito la scheda
+        apriScheda(s);
+      })
+      .addTo(mappa)
+  );
 
-      // Inquadra tutti i servizi
-      mappa.fitBounds(L.featureGroup(segnaposti).getBounds(), { padding: [40, 40] });
-    },
-    error: () => mostraMessaggio(t("errore_dati")),
-  });
+  // Inquadra tutti i servizi
+  mappa.fitBounds(L.featureGroup(segnaposti).getBounds(), { padding: [40, 40] });
 }
 
 impostaLingua(CONFIG.linguaPredefinita).then(caricaServizi);
