@@ -2,8 +2,8 @@
 const CONFIG = {
   // Link CSV del foglio Google pubblicato (scheda "Pubblicati").
   // Si ottiene da File > Condividi > Pubblica sul web > formato CSV.
-  // Finché è vuoto, il sito usa solo il CSV locale qui sotto.
-  urlFoglio: "",
+  // Se è vuoto, il sito usa solo il CSV locale qui sotto.
+  urlFoglio: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRFfV9DJTc8IHfyAp6PM7dx9n6ds4fRTMhCsI77vnOcwFpoYWp4aTPVzdW9c-JMOmx-Pff663ufHqmh/pub?gid=173696694&single=true&output=csv",
 
   // CSV nella repo: riserva se il foglio non risponde e non c'è una copia salvata.
   urlDatiLocali: "data/servizi.csv",
