@@ -12,7 +12,7 @@ Il foglio resta privato: "Pubblica sul web" rende pubblico solo il CSV della sch
 
 **3. Scheda Liste.** Aggiungi una scheda `Liste` con le intestazioni `categoria` in A1, `comune` in B1, `target` in C1 e i valori sotto, uno per cella. Le categorie si cambiano qui, senza toccare il sito.
 
-**4. Menu a tendina.** Nella scheda Servizi seleziona la colonna, poi Dati > Convalida dati > Aggiungi regola > "Menu a discesa" (o "Menu a discesa (da un intervallo)"), con "Rifiuta l'input" nelle opzioni avanzate:
+**4. Menu a tendina.** Nella scheda Servizi seleziona la colonna, poi Dati > Convalida dati > Aggiungi regola > "Menu a discesa" (o "Menu a discesa (da un intervallo)"), con "Rifiuta l'input" nelle opzioni avanzate. Nel campo "Applica all'intervallo" fai partire l'intervallo dalla riga 2 (per esempio `B2:B` invece di `B1:B`), così l'intestazione resta fuori:
 
 | Colonna | Valori |
 |---|---|
@@ -29,7 +29,15 @@ Il foglio resta privato: "Pubblica sul web" rende pubblico solo il CSV della sch
 ={Servizi!A1:P1; FILTER(Servizi!A2:P; Servizi!B2:B="approvato")}
 ```
 
-Non scrivere altro in questa scheda. Se il foglio è impostato in inglese, dentro FILTER usa la virgola al posto del punto e virgola. Quando in M3 aggiungiamo le colonne `_fr`, `_en`, `_ar`, va allargato l'intervallo (da `P` all'ultima colonna).
+La formula copia l'intestazione e sotto tutte le righe approvate, e si allarga da sola: non scrivere nient'altro in questa scheda, altrimenti la formula va in errore (`#REF!`) o quello che scrivi finisce nel CSV pubblico.
+
+Se compare "Errore di analisi della formula", il foglio è impostato in inglese (File > Impostazioni > Impostazioni internazionali). In quel caso usa:
+
+```
+={Servizi!A1:P1; FILTER(Servizi!A2:P, Servizi!B2:B="approvato")}
+```
+
+La formula copia le colonne da A a P. Quando in M3 aggiungeremo le colonne per francese, inglese e arabo, la `P` andrà sostituita con la lettera dell'ultima colonna.
 
 **6. Pubblica.** File > Condividi > Pubblica sul web. Scegli la scheda `Pubblicati` (non "Intero documento") e il formato "Valori separati da virgola (.csv)", poi Pubblica. In "Contenuti pubblicati e impostazioni" controlla che sia attivo "Ripubblica automaticamente quando vengono apportate modifiche". Copia il link e mettilo in `urlFoglio` dentro `js/config.js`.
 
