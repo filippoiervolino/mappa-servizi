@@ -30,7 +30,11 @@ function leggiCsv(testo) {
   });
   const colonne = risultato.meta.fields || [];
   const mancanti = CONFIG.colonneObbligatorie.filter((c) => !colonne.includes(c));
-  if (mancanti.length) throw new Error(`CSV non valido, mancano le colonne: ${mancanti.join(", ")}`);
+  if (mancanti.length) {
+    // L'inizio del testo ricevuto aiuta a capire cosa ha mandato Google (modalità ?debug)
+    const inizio = testo.slice(0, 120).replace(/\s+/g, " ");
+    throw new Error(`CSV non valido, mancano le colonne: ${mancanti.join(", ")}. Ricevuto: "${inizio}"`);
+  }
   return risultato.data;
 }
 
@@ -50,22 +54,33 @@ function leggiCopia() {
   }
 }
 
-// Restituisce { righe, fonte, salvato? } con fonte = "foglio", "copia" o "locale"
+// Descrizione leggibile di un errore di caricamento, con il tempo trascorso
+function descriviErrore(errore, millisecondi) {
+  const secondi = (millisecondi / 1000).toFixed(1);
+  if (errore.name === "AbortError") return `tempo scaduto dopo ${secondi} s`;
+  return `${errore.name}: ${errore.message} (dopo ${secondi} s)`;
+}
+
+// Restituisce { righe, fonte, salvato?, erroreFoglio? } con fonte = "foglio", "copia" o "locale".
+// erroreFoglio spiega perché il foglio non è arrivato: si vede con ?debug nell'indirizzo.
 async function caricaDati() {
+  let erroreFoglio;
   if (CONFIG.urlFoglio) {
+    const inizio = performance.now();
     try {
       const testo = await scarica(CONFIG.urlFoglio, CONFIG.timeoutFoglio);
       const righe = leggiCsv(testo);
       salvaCopia(testo);
       return { righe, fonte: "foglio" };
     } catch (errore) {
-      console.warn("Foglio Google non disponibile, passo alla riserva.", errore);
+      erroreFoglio = descriviErrore(errore, performance.now() - inizio);
+      console.warn("Foglio Google non disponibile, passo alla riserva:", erroreFoglio);
     }
 
     const copia = leggiCopia();
     if (copia?.testo) {
       try {
-        return { righe: leggiCsv(copia.testo), fonte: "copia", salvato: new Date(copia.salvato) };
+        return { righe: leggiCsv(copia.testo), fonte: "copia", salvato: new Date(copia.salvato), erroreFoglio };
       } catch (errore) {
         console.warn("Copia salvata non valida.", errore);
       }
@@ -73,7 +88,7 @@ async function caricaDati() {
   }
 
   const testo = await scarica(CONFIG.urlDatiLocali, CONFIG.timeoutFoglio);
-  return { righe: leggiCsv(testo), fonte: "locale" };
+  return { righe: leggiCsv(testo), fonte: "locale", erroreFoglio };
 }
 
 // Numeri scritti con la virgola (foglio in italiano) o con il punto
