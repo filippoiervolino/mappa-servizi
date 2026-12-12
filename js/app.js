@@ -116,7 +116,8 @@ pulsanteVista.addEventListener("click", () => {
 // Dall'elenco alla mappa, centrata sul servizio, con la scheda aperta
 function mostraSullaMappa(s) {
   mostraVista("mappa");
-  mappa.setView([s.lat, s.lng], Math.max(mappa.getZoom(), 15));
+  // A ZOOM_SEPARATI non ci sono gruppi: il segnaposto si vede di sicuro
+  mappa.setView([s.latMappa, s.lngMappa], Math.max(mappa.getZoom(), ZOOM_SEPARATI));
   apriScheda(s);
 }
 
@@ -143,6 +144,39 @@ function avvisoFonte(dati) {
   }
 }
 
+// ---- Segnaposti vicini o sovrapposti ----
+
+// Da zoom largo i servizi vicini diventano un unico cerchio con il numero;
+// avvicinandosi si separano, e da questo zoom (livello di via) sono tutti separati.
+const ZOOM_SEPARATI = 17;
+
+// Servizi con le stesse coordinate (per esempio due uffici nello stesso stabile):
+// sulla mappa li sposta di pochi metri in cerchio, così ingrandendo diventano
+// segnaposti distinti. Le coordinate vere (lat, lng) restano per le indicazioni.
+const METRI_SPOSTAMENTO = 20;
+
+function sparpagliaStessoPunto(servizi) {
+  const perPunto = new Map();
+  for (const s of servizi) {
+    const chiave = `${s.lat.toFixed(5)},${s.lng.toFixed(5)}`;
+    if (!perPunto.has(chiave)) perPunto.set(chiave, []);
+    perPunto.get(chiave).push(s);
+  }
+  for (const gruppo of perPunto.values()) {
+    gruppo.forEach((s, i) => {
+      if (gruppo.length === 1) {
+        s.latMappa = s.lat;
+        s.lngMappa = s.lng;
+        return;
+      }
+      const angolo = (2 * Math.PI * i) / gruppo.length;
+      const metriPerGrado = 111320;
+      s.latMappa = s.lat + (METRI_SPOSTAMENTO * Math.sin(angolo)) / metriPerGrado;
+      s.lngMappa = s.lng + (METRI_SPOSTAMENTO * Math.cos(angolo)) / (metriPerGrado * Math.cos((s.lat * Math.PI) / 180));
+    });
+  }
+}
+
 async function caricaServizi() {
   mostraMessaggio(t("caricamento"));
 
@@ -162,14 +196,22 @@ async function caricaServizi() {
   }
   avvisoFonte(dati);
 
+  sparpagliaStessoPunto(servizi);
+  const gruppo = L.markerClusterGroup({
+    // Da questo zoom in su ogni servizio ha il suo segnaposto
+    disableClusteringAtZoom: ZOOM_SEPARATI,
+    maxClusterRadius: 40,
+    showCoverageOnHover: false,
+  });
   const segnaposti = servizi.map((s) =>
-    L.marker([s.lat, s.lng], { title: s.nome })
+    L.marker([s.latMappa, s.lngMappa], { title: s.nome })
       .on("click", (e) => {
         L.DomEvent.stopPropagation(e); // non chiudere subito la scheda
         apriScheda(s);
       })
-      .addTo(mappa)
   );
+  gruppo.addLayers(segnaposti);
+  mappa.addLayer(gruppo);
 
   disegnaElenco(servizi);
   mostraVista("mappa");

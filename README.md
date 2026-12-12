@@ -17,7 +17,7 @@ Sito statico (HTML, CSS, JavaScript) con [Leaflet](https://leafletjs.com) e mapp
 - `i18n/it.json`: testi dell'interfaccia in italiano
 - `data/servizi.csv`: servizi di riserva, usati se il foglio Google non risponde
 - `docs/foglio-google.md`: come creare e compilare il foglio Google
-- `lib/`: Leaflet 1.9.4 e Papa Parse 5.7.1, copiati nella repo con le loro licenze
+- `lib/`: Leaflet 1.9.4, Leaflet.markercluster 1.5.3 (raggruppa i segnaposti vicini) e Papa Parse 5.7.1, copiati nella repo con le loro licenze
 
 ## Provarlo sul computer
 
