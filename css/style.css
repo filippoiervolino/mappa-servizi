@@ -125,3 +125,87 @@ html, body {
     border-radius: 1rem;
   }
 }
+
+/* Pulsante Mappa/Elenco nella barra, in fondo alla riga (a sinistra in arabo) */
+.barra { gap: 0.75rem; }
+
+.cambia-vista {
+  margin-inline-start: auto;
+  min-height: 2.75rem; /* area di tocco >= 44px */
+  padding-inline: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cambia-vista[hidden] { display: none; }
+
+/* Vista elenco: occupa lo spazio della mappa e scorre */
+.elenco {
+  height: calc(100vh - var(--altezza-barra));
+  height: calc(100dvh - var(--altezza-barra));
+  overflow-y: auto;
+  background: #f4f6f8;
+}
+
+.elenco[hidden] { display: none; }
+
+.elenco ul {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  max-width: 40rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.voce {
+  display: block;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.voce:focus-visible,
+.cambia-vista:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+
+.voce .categoria {
+  display: block;
+  margin: 0;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--colore-primario);
+}
+
+.voce .nome {
+  display: block;
+  margin-block: 0.15rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.voce .comune { color: #555; font-size: 0.9rem; }
+
+/* Secondo pulsante della scheda (Mostra sulla mappa): bordo invece del pieno */
+.pulsante.secondario {
+  margin-block-start: 0.5rem;
+  border: 2px solid var(--colore-primario);
+  background: #fff;
+  color: var(--colore-primario);
+  font: inherit;
+  font-weight: 600;
+  width: 100%;
+  cursor: pointer;
+}
