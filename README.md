@@ -13,7 +13,7 @@ Sito statico (HTML, CSS, JavaScript) con [Leaflet](https://leafletjs.com) e mapp
 - `js/config.js`: impostazioni (da dove leggere i dati, centro mappa, lingue)
 - `js/i18n.js`: traduzioni dell'interfaccia
 - `js/dati.js`: legge i servizi dal foglio Google, con le riserve se non risponde
-- `js/app.js`: mostra i servizi sulla mappa
+- `js/app.js`: mostra i servizi sulla mappa e nell'elenco, con il pulsante per passare da una vista all'altra
 - `i18n/it.json`: testi dell'interfaccia in italiano
 - `data/servizi.csv`: servizi di riserva, usati se il foglio Google non risponde
 - `docs/foglio-google.md`: come creare e compilare il foglio Google

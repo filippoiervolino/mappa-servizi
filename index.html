@@ -12,10 +12,16 @@
   <header class="barra">
     <!-- data-i18n: il testo viene sostituito con la traduzione della chiave -->
     <h1 data-i18n="titolo">Servizi sul territorio</h1>
+    <!-- Passa dalla mappa all'elenco e viceversa: il testo lo imposta js/app.js -->
+    <button id="cambia-vista" class="cambia-vista" type="button" hidden></button>
   </header>
 
   <main>
     <div id="mappa" role="region" data-i18n-aria="mappa_aria"></div>
+    <!-- Vista elenco: stessi servizi della mappa, in ordine alfabetico -->
+    <section id="elenco" class="elenco" hidden data-i18n-aria="elenco_aria">
+      <ul id="elenco-lista"></ul>
+    </section>
     <p id="messaggio" class="messaggio" hidden></p>
   </main>
 

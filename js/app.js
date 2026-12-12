@@ -1,4 +1,5 @@
-// Logica principale: carica i servizi (vedi js/dati.js) e li mette sulla mappa.
+// Logica principale: carica i servizi (vedi js/dati.js) e li mostra
+// sulla mappa e nell'elenco; il pulsante nella barra passa da una vista all'altra.
 
 const mappa = L.map("mappa").setView(CONFIG.centro, CONFIG.zoom);
 
@@ -11,6 +12,10 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 const scheda = document.getElementById("scheda");
 const schedaContenuto = document.getElementById("scheda-contenuto");
 const messaggio = document.getElementById("messaggio");
+const contenitoreMappa = document.getElementById("mappa");
+const elenco = document.getElementById("elenco");
+const elencoLista = document.getElementById("elenco-lista");
+const pulsanteVista = document.getElementById("cambia-vista");
 
 document.getElementById("chiudi-scheda").addEventListener("click", chiudiScheda);
 mappa.on("click", chiudiScheda);
@@ -43,7 +48,8 @@ function riga(etichetta, valoreHtml) {
   return valoreHtml ? `<dt>${esc(t(etichetta))}</dt><dd>${valoreHtml}</dd>` : "";
 }
 
-function apriScheda(s) {
+// daElenco: la scheda è aperta dall'elenco, quindi offre "Mostra sulla mappa"
+function apriScheda(s, daElenco = false) {
   const lingue = s.lingue.map((l) => l.toUpperCase()).join(", ");
   const indicazioni = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
 
@@ -62,8 +68,56 @@ function apriScheda(s) {
       ${riga("lingue", esc(lingue))}
     </dl>
     <a class="pulsante" href="${indicazioni}" target="_blank" rel="noopener">${esc(t("indicazioni"))}</a>
+    ${daElenco ? `<button class="pulsante secondario" type="button" id="mostra-mappa">${esc(t("mostra_mappa"))}</button>` : ""}
   `;
+  if (daElenco) {
+    document.getElementById("mostra-mappa").addEventListener("click", () => mostraSullaMappa(s));
+  }
   scheda.hidden = false;
+}
+
+// ---- Vista elenco ----
+
+// Disegna l'elenco dei servizi ricevuti (in sessione 6 riceverà quelli filtrati)
+function disegnaElenco(servizi) {
+  const ordinati = [...servizi].sort((a, b) => a.nome.localeCompare(b.nome, linguaCorrente));
+  elencoLista.replaceChildren();
+  for (const s of ordinati) {
+    const voce = document.createElement("li");
+    voce.innerHTML = `
+      <button class="voce" type="button">
+        <span class="categoria">${esc(s.categoria)}</span>
+        <span class="nome">${esc(s.nome)}</span>
+        <span class="comune">${esc(s.comune)}</span>
+      </button>`;
+    voce.querySelector("button").addEventListener("click", () => apriScheda(s, true));
+    elencoLista.append(voce);
+  }
+}
+
+let vistaCorrente = "mappa";
+
+function mostraVista(vista) {
+  vistaCorrente = vista;
+  const inElenco = vista === "elenco";
+  contenitoreMappa.hidden = inElenco;
+  elenco.hidden = !inElenco;
+  // Il pulsante dice dove si va, non dove si è
+  pulsanteVista.textContent = t(inElenco ? "vista_mappa" : "vista_elenco");
+  chiudiScheda();
+  // Leaflet va avvisato quando la mappa torna visibile, altrimenti resta grigia a pezzi
+  if (!inElenco) mappa.invalidateSize();
+}
+
+pulsanteVista.addEventListener("click", () => {
+  mostraVista(vistaCorrente === "mappa" ? "elenco" : "mappa");
+});
+
+// Dall'elenco alla mappa, centrata sul servizio, con la scheda aperta
+function mostraSullaMappa(s) {
+  mostraVista("mappa");
+  mappa.setView([s.lat, s.lng], Math.max(mappa.getZoom(), 15));
+  apriScheda(s);
 }
 
 // Avviso quando i dati non arrivano dal foglio Google
@@ -107,6 +161,10 @@ async function caricaServizi() {
       })
       .addTo(mappa)
   );
+
+  disegnaElenco(servizi);
+  mostraVista("mappa");
+  pulsanteVista.hidden = false;
 
   // Inquadra tutti i servizi
   mappa.fitBounds(L.featureGroup(segnaposti).getBounds(), { padding: [40, 40] });
