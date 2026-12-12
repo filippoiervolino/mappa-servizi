@@ -120,17 +120,26 @@ function mostraSullaMappa(s) {
   apriScheda(s);
 }
 
+// Con ?debug nell'indirizzo l'avviso dice anche perché il foglio non è arrivato
+// e resta finché non lo tocchi
+const debug = new URLSearchParams(location.search).has("debug");
+
 // Avviso quando i dati non arrivano dal foglio Google
 function avvisoFonte(dati) {
+  let testo = "";
   if (dati.fonte === "copia") {
     const quando = dati.salvato.toLocaleString(linguaCorrente, {
       day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",
     });
-    mostraMessaggio(t("dati_copia").replace("{data}", quando), 8000);
+    testo = t("dati_copia").replace("{data}", quando);
   } else if (dati.fonte === "locale" && CONFIG.urlFoglio) {
-    mostraMessaggio(t("dati_locali"), 8000);
+    testo = t("dati_locali");
+  }
+  if (debug) {
+    testo = `${testo || "Dati dal foglio Google: OK."} [debug: ${dati.erroreFoglio || "nessun errore"}]`;
+    mostraMessaggio(testo);
   } else {
-    mostraMessaggio("");
+    mostraMessaggio(testo, 8000);
   }
 }
 
